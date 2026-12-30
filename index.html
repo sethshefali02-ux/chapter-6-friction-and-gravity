@@ -688,4 +688,7 @@ let sure = false; $('reset').onclick = () => { if (!sure) { sure = true; $('rese
 paint(); badges(); addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(2)); if (n) show(n - 1, true); }); show((parseInt(location.hash.slice(2)) || 1) - 1);
 }
 </script>
+<style>/* room for the host's badge on small screens */
+@media(max-width:1000px){.badge-host .nav{bottom:66px}.badge-host .toc{bottom:128px;max-height:calc(100vh - 150px)}.badge-host .stage{padding-bottom:160px}.badge-host .cv{height:max(290px,min(700px,calc(100vh - 186px)))}}</style>
+<script>if(/netlify\.app$/.test(location.hostname))document.body.classList.add('badge-host')</script>
 </body></html>
