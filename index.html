@@ -710,18 +710,20 @@ paint(); badges(); addEventListener('hashchange', () => { const n = parseInt(loc
   const wipe = () => { for (const k of ['score', 'badges', 'ticks', 'who', 'drafts', 'words', 'words-seen', 'picks', 'me', 'sent']) try { localStorage.removeItem(PRE + k); } catch (e) {} };
   if (/^https:\/\/script\.google\.com\//.test(URL_)) {
     let me = get('me', null), picks = get('picks', {}), timer = 0, busy = false, again = false, chip;
+    /* false once the book is cleared for a new player, so an empty result never replaces saved marks */
+    const live = () => me && !me.guest && (get('me', null) || {}).s === me.s && Object.keys(get('score', {})).length > 0;
     const page = () => document.getElementById('pt').textContent.slice(0, 60);
     const body = () => JSON.stringify({ v: 1, book: BOOK, cls: me.c, no: me.n, sid: me.s, page: page(), score: get('score', {}), picks });
     const say = ok => { if (!chip) { chip = document.createElement('div'); chip.setAttribute('role', 'status'); document.body.append(chip); } chip.className = 'sv' + (ok ? ' ok' : ''); chip.innerHTML = '<i></i>' + me.c + ' · ' + me.n + (ok ? ' · saved' : ' · saving'); };
-    const plan = ms => { if (!me || me.guest) return; say(false); if (busy) { again = true; return; } if (!timer) timer = setTimeout(send, ms ?? 4000 + Math.random() * 4000); };
+    const plan = ms => { if (!live()) return; say(false); if (busy) { again = true; return; } if (!timer) timer = setTimeout(send, ms ?? 4000 + Math.random() * 4000); };
     async function send() {
-      timer = 0; busy = true; again = false; const b = body(); let ok = false;
+      timer = 0; if (!live()) return; busy = true; again = false; const b = body(); let ok = false;
       try { const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: b }); ok = r.ok && (await r.json()).ok === true; } catch (e) {}
       busy = false; if (ok) { put('sent', b); if (again) plan(); else say(true); } else plan(15000 + Math.random() * 10000);
     }
     addEventListener('book-save', e => { if (e.detail === 'score') plan(); });
-    addEventListener('online', () => me && !me.guest && get('sent', '') !== body() && plan(1000));
-    document.addEventListener('visibilitychange', () => { if (document.hidden && me && !me.guest && get('sent', '') !== body() && navigator.sendBeacon) navigator.sendBeacon(URL_, new Blob([body()], { type: 'text/plain;charset=utf-8' })); });
+    addEventListener('online', () => live() && get('sent', '') !== body() && plan(1000));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && live() && get('sent', '') !== body() && navigator.sendBeacon) navigator.sendBeacon(URL_, new Blob([body()], { type: 'text/plain;charset=utf-8' })); });
     /* remember the first answer chosen, so the teacher can see common mistakes */
     document.addEventListener('click', e => { const b = e.target.closest('.qz .o button[data-i]'); if (!b || !me || me.guest) return; const z = b.closest('.qz'), id = z.dataset.q; if (z.querySelector('[data-chk]') || picks[id] !== undefined || get('score', {})[id] !== undefined) return; picks[id] = +b.dataset.i; put('picks', picks); }, true);
     const box = document.createElement('div'); box.className = 'si'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Who is reading?');
@@ -739,7 +741,7 @@ paint(); badges(); addEventListener('hashchange', () => { const n = parseInt(loc
     else { const f = document.getElementById('cl'); if (f && !f.value) { f.value = me.c; f.dispatchEvent(new Event('input', { bubbles: true })); }
       if (!Object.keys(get('score', {})).length) { try { sessionStorage.setItem(PRE + 'in', '1'); } catch (e) {} }
       else if (!here) { document.body.append(box); view('<h2>Hello again!</h2><p>Are you <b>' + me.c + ', number ' + me.n + '</b>?</p><div class="g"><button data-go class="right">Yes, carry on</button><button data-not>No, start new</button></div><small>"Start new" clears the stars on this device. Marks already sent to your teacher stay safe.</small>'); }
-      if (get('sent', '') !== body()) plan(1500); else say(true); }
+      if (live() && get('sent', '') !== body()) plan(1500); else say(true); }
   }
 }
 </script>
