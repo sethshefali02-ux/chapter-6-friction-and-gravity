@@ -699,6 +699,7 @@ paint(); badges(); addEventListener('hashchange', () => { const n = parseInt(loc
 .si h2{font-size:32px;color:var(--red)}.si p{margin:8px 0 12px}.si .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin:12px 0}
 .si .g button{font:600 20px Fredoka,sans-serif}.si small{display:block;font-size:15px;color:var(--soft);margin-top:12px}
 .sv{position:fixed;top:8px;right:8px;z-index:7;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;pointer-events:none}
+.te{display:block;width:fit-content;margin:14px auto 0;padding:8px 18px;border-radius:999px;background:#17233f;color:#fff;font-weight:700;font-size:16px;text-decoration:none}.te:focus-visible{outline:3px solid #f0a81c;outline-offset:3px}
 .sv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f0a81c;margin-right:6px}.sv.ok i{background:#3f9f5c}
 </style>
 <script>
@@ -729,7 +730,9 @@ paint(); badges(); addEventListener('hashchange', () => { const n = parseInt(loc
     const box = document.createElement('div'); box.className = 'si'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Who is reading?');
     const close = () => { box.remove(); };
     const start = m => { wipe(); put('me', m); location.hash = ''; location.reload(); };
-    const view = h => { box.innerHTML = '<div>' + h + '</div>'; box.querySelector('button').focus(); };
+    /* opens the private Google Sheet: only the teacher's Google account can see it */
+    const TEACH = '<a class="te" href="https://docs.google.com/spreadsheets/d/1AuvwQytJfykFWMLNONgydfv_K6GJgjRMH3_GhinCq2g/edit#gid=0" target="_blank" rel="noopener">Teacher dashboard</a>';
+    const view = h => { box.innerHTML = '<div>' + h + TEACH + '</div>'; box.querySelector('button').focus(); };
     const askClass = () => view('<h2>Who is reading?</h2><p><b>Tap your class.</b></p><div class="g">' + CLASSES.map(c => '<button data-c="' + c + '">' + c + '</button>').join('') + '</div><button data-guest>Just looking (marks are not saved)</button><small>Your class, number and marks go to your teacher. Your name is not sent.</small>');
     const askNo = c => view('<h2>Class ' + c + '</h2><p><b>Tap your number on the class list.</b></p><div class="g">' + Array.from({ length: MAX }, (_, i) => '<button data-n="' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div><button data-back>Back</button>');
     let c = ''; box.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
